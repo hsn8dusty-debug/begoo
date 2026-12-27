@@ -58,6 +58,10 @@ jobs:
         with:
           gradle-version: 8.7
 
+      - name: Fix regex escape in HybridMerger.kt
+        run: |
+          python3 -c 'p = "${{ env.SRC_DIR }}/app/src/main/java/com/begoo/app/HybridMerger.kt"; s = open(p).read().replace(chr(92)+"s+", chr(92)+chr(92)+"s+"); open(p, "w").write(s)'
+
       - name: Build Debug APK
         working-directory: ${{ env.SRC_DIR }}
         run: gradle assembleDebug --no-daemon
