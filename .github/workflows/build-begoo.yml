@@ -58,9 +58,18 @@ jobs:
         with:
           gradle-version: 8.7
 
-      - name: Fix regex escape in HybridMerger.kt
+      - name: Patch Kotlin compile issues
         run: |
-          python3 -c 'p = "${{ env.SRC_DIR }}/app/src/main/java/com/begoo/app/HybridMerger.kt"; s = open(p).read().replace(chr(92)+"s+", chr(92)+chr(92)+"s+"); open(p, "w").write(s)'
+          python3 - << 'PY'
+          p1 = "${{ env.SRC_DIR }}/app/src/main/java/com/begoo/app/FloatingBubbleService.kt"
+          s1 = open(p1, encoding="utf-8").read().replace("setHovered(", "setTargetHovered(")
+          open(p1, "w", encoding="utf-8").write(s1)
+
+          p2 = "${{ env.SRC_DIR }}/app/src/main/java/com/begoo/app/HybridMerger.kt"
+          s2 = open(p2, encoding="utf-8").read()
+          s2 = s2.replace('Regex("\\s+")', 'Regex("[ \\t\\n\\r]+")').replace('Regex("\\\\s+")', 'Regex("[ \\t\\n\\r]+")')
+          open(p2, "w", encoding="utf-8").write(s2)
+          PY
 
       - name: Build Debug APK
         working-directory: ${{ env.SRC_DIR }}
